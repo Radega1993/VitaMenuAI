@@ -1,0 +1,295 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Account {
+    id                String  @id @default(cuid())
+    userId            String
+    type              String
+    provider          String
+    providerAccountId String
+    refresh_token     String? @db.Text
+    access_token      String? @db.Text
+    expires_at        Int?
+    token_type        String?
+    scope             String?
+    id_token          String? @db.Text
+    session_state     String?
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([provider, providerAccountId])
+}
+
+model Session {
+    id           String   @id @default(cuid())
+    sessionToken String   @unique
+    userId       String
+    expires      DateTime
+    user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+    id            String         @id @default(cuid())
+    name          String?
+    email         String         @unique
+    emailVerified DateTime?
+    image         String?
+    accounts      Account[]
+    sessions      Session[]
+    profile       Profile?
+    weeklyPlans   WeeklyPlan[]
+    favorites     Favorite[]
+    feedback      Feedback[]
+    emailSchedule EmailSchedule?
+    subscription  Subscription?
+    createdAt     DateTime       @default(now())
+    updatedAt     DateTime       @updatedAt
+    EmailLog      EmailLog[]
+}
+
+model VerificationToken {
+    identifier String
+    token      String   @unique
+    expires    DateTime
+
+    @@unique([identifier, token])
+}
+
+model Profile {
+    id     String @id @default(cuid())
+    userId String @unique
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    // Personal data
+    birthdate      DateTime?
+    sex            String?
+    heightCm       Int?
+    weightKg       Float?
+    targetWeightKg Float?
+    activityLevel  String?
+
+    // Goals
+    primaryGoal    String?
+    medicalNotes   String?  @db.Text
+    secondaryGoals String[] // JSON array
+
+    // Diet preferences
+    dietStyle      String?
+    dietStyleOther String?
+    allergies      String[] // JSON array
+    allergiesOther String?  @db.Text
+    exclusions     String[] // JSON array
+
+    // Cooking preferences
+    maxTimePerMeal Int?
+    skillLevel     String?
+    equipment      String[] // JSON array
+
+    // Logistics
+    servingsDefault Int      @default(1)
+    batchCooking    Boolean  @default(false)
+    budgetLevel     String?
+    shoppingPlace   String[] // JSON array
+
+    // Taste preferences
+    favoriteCuisines String[] // JSON array
+    favoriteDishes   String[] // JSON array
+    preferredFlavors String[] // JSON array
+    avoidFlavors     String[] // JSON array
+
+    // Delivery preferences
+    mealsPerDay     String[] // JSON array
+    timezone        String   @default("Europe/Madrid")
+    emailDayOfWeek  Int      @default(1)
+    emailHour       String   @default("08:00")
+    deliveryFormats String[] @default(["email", "web"])
+
+    // Consent
+    gdprConsent      Boolean @default(false)
+    marketingConsent Boolean @default(false)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model WeeklyPlan {
+    id     String @id @default(cuid())
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    weekStartDate DateTime
+    status        String   @default("draft") // draft, active, completed
+    totalCalories Int?
+    totalProtein  Float?
+    totalCarbs    Float?
+    totalFat      Float?
+    totalFiber    Float?
+
+    meals        Meal[]
+    shoppingList ShoppingList?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([userId, weekStartDate])
+}
+
+model Meal {
+    id     String     @id @default(cuid())
+    planId String
+    plan   WeeklyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+    dayIndex Int // 0-6 (Monday-Sunday)
+    mealType String // breakfast, lunch, dinner
+    recipeId String?
+    servings Int     @default(1)
+
+    // Recipe data (denormalized for performance)
+    recipeName        String?
+    recipeDescription String? @db.Text
+    prepTimeMinutes   Int?
+    cookTimeMinutes   Int?
+    totalTimeMinutes  Int?
+    difficulty        String?
+    calories          Int?
+    protein           Float?
+    carbs             Float?
+    fat               Float?
+    fiber             Float?
+    ingredients       Json? // Array of ingredients with quantities
+    instructions      Json? // Array of steps
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([planId, dayIndex, mealType])
+}
+
+model Recipe {
+    id               String  @id @default(cuid())
+    name             String
+    description      String? @db.Text
+    prepTimeMinutes  Int
+    cookTimeMinutes  Int
+    totalTimeMinutes Int
+    difficulty       String // beginner, intermediate, advanced
+    servings         Int     @default(1)
+
+    // Nutrition per serving
+    calories Int?
+    protein  Float?
+    carbs    Float?
+    fat      Float?
+    fiber    Float?
+
+    // Recipe content
+    ingredients  Json // Array of {name, quantity, unit, category}
+    instructions Json // Array of steps
+
+    // Metadata
+    cuisine   String?
+    tags      String[] // JSON array
+    equipment String[] // JSON array
+
+    // Usage tracking
+    timesUsed     Int    @default(0)
+    averageRating Float?
+
+    createdAt DateTime   @default(now())
+    updatedAt DateTime   @updatedAt
+    Favorite  Favorite[]
+}
+
+model ShoppingList {
+    id     String     @id @default(cuid())
+    planId String     @unique
+    plan   WeeklyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+    items         Json // Array of {category, name, quantity, unit, recipes[]}
+    totalItems    Int    @default(0)
+    estimatedCost Float?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Favorite {
+    id     String @id @default(cuid())
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    recipeId String
+    recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+    createdAt DateTime @default(now())
+
+    @@unique([userId, recipeId])
+}
+
+model Feedback {
+    id     String @id @default(cuid())
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    type String // weekly, recipe, progress
+    data Json // Flexible feedback data
+
+    createdAt DateTime @default(now())
+}
+
+model EmailSchedule {
+    id     String @id @default(cuid())
+    userId String @unique
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    dayOfWeek Int // 0-6 (Sunday-Saturday)
+    hour      String // HH:MM format
+    timezone  String
+    nextRunAt DateTime?
+    isActive  Boolean   @default(true)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model EmailLog {
+    id     String @id @default(cuid())
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    type         String // weekly_plan, reminder, etc.
+    status       String // sent, failed, pending
+    planId       String?
+    errorMessage String?   @db.Text
+    sentAt       DateTime?
+
+    createdAt DateTime @default(now())
+}
+
+model Subscription {
+    id     String @id @default(cuid())
+    userId String @unique
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    plan               String // free, premium
+    status             String // active, cancelled, expired
+    currentPeriodStart DateTime?
+    currentPeriodEnd   DateTime?
+    cancelAtPeriodEnd  Boolean   @default(false)
+
+    // Stripe fields
+    stripeCustomerId     String?
+    stripeSubscriptionId String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
