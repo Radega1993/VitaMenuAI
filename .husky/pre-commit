@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🔍 Ejecutando pre-commit hooks..."
+
+# Linting
+npm run lint
+
+# Type checking
+npm run type-check
+
+# Formatting
+npm run format
+
+echo "✅ Pre-commit hooks completados" 

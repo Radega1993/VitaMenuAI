@@ -1,41 +1,64 @@
+import { authOptions } from '@/lib/auth-config'
+import { prisma } from '@/server/db/prisma'
+import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 
-// MVP Auth functions - simplified for development
+// Obtener la sesión actual del usuario
 export async function getCurrentUser() {
-    // For MVP, return null - implement proper auth later
-    return null
+    const session = await getServerSession(authOptions)
+    return session?.user || null
 }
 
+// Obtener el perfil completo del usuario actual
 export async function getCurrentUserProfile() {
-    // For MVP, return null - implement proper auth later
-    return null
+    const user = await getCurrentUser()
+    if (!user) return null
+
+    const profile = await prisma.profile.findUnique({
+        where: { userId: user.id }
+    })
+
+    return profile
 }
 
+// Requerir autenticación
 export async function requireAuth() {
-    // For MVP, redirect to signin - implement proper auth later
-    redirect('/auth/signin')
+    const user = await getCurrentUser()
+    if (!user) {
+        redirect('/auth/signin')
+    }
+    return user
 }
 
+// Requerir perfil completo
 export async function requireProfile() {
-    // For MVP, redirect to onboarding - implement proper auth later
-    redirect('/onboarding')
+    const user = await requireAuth()
+    const profile = await getCurrentUserProfile()
+
+    if (!profile) {
+        redirect('/onboarding')
+    }
+
+    return { user, profile }
 }
 
-export async function requireOnboarding() {
-    // For MVP, redirect to dashboard - implement proper auth later
-    redirect('/dashboard')
-}
-
-// Check if user has completed onboarding
+// Verificar si el usuario ha completado el onboarding
 export async function hasCompletedOnboarding(userId: string) {
-    // For MVP, return false - implement proper check later
-    return false
+    const profile = await prisma.profile.findUnique({
+        where: { userId }
+    })
+
+    return !!profile
 }
 
-// Check if user has active subscription
+// Verificar si el usuario tiene suscripción activa
 export async function hasActiveSubscription(userId: string) {
-    // For MVP, all users have access
-    return true
+  await prisma.subscription.findUnique({
+    where: { userId }
+  })
+  
+  // Para MVP, todos los usuarios tienen acceso
+  return true
 }
 
 // Rate limiting helper
@@ -68,25 +91,25 @@ export function validateCSRFToken(token: string, sessionToken: string): boolean 
 
 // Permission checks
 export function canAccessPlan(userId: string, planUserId: string): boolean {
-    return userId === planUserId
+  return userId === planUserId
 }
 
 export function canModifyPlan(userId: string, planUserId: string): boolean {
-    return userId === planUserId
+  return userId === planUserId
 }
 
-export function canViewRecipe(userId: string, recipeId: string): boolean {
-    // For MVP, all authenticated users can view recipes
-    return true
+export function canViewRecipe(_userId: string, _recipeId: string): boolean {
+  // For MVP, all authenticated users can view recipes
+  return true
 }
 
 // User role helpers
-export function isAdmin(userId: string): boolean {
-    // For MVP, no admin role
-    return false
+export function isAdmin(_userId: string): boolean {
+  // For MVP, no admin role
+  return false
 }
 
-export function isPremium(userId: string): boolean {
-    // For MVP, all users are premium
-    return true
+export function isPremium(_userId: string): boolean {
+  // For MVP, all users are premium
+  return true
 } 

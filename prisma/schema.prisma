@@ -10,6 +10,10 @@ datasource db {
     url      = env("DATABASE_URL")
 }
 
+// =============================================================================
+// AUTHENTICATION MODELS (NextAuth.js)
+// =============================================================================
+
 model Account {
     id                String  @id @default(cuid())
     userId            String
@@ -43,6 +47,7 @@ model User {
     email         String         @unique
     emailVerified DateTime?
     image         String?
+    password      String?        // Campo para contraseñas hasheadas
     accounts      Account[]
     sessions      Session[]
     profile       Profile?
@@ -63,6 +68,10 @@ model VerificationToken {
 
     @@unique([identifier, token])
 }
+
+// =============================================================================
+// USER PROFILE & PREFERENCES
+// =============================================================================
 
 model Profile {
     id     String @id @default(cuid())
@@ -121,6 +130,10 @@ model Profile {
     updatedAt DateTime @updatedAt
 }
 
+// =============================================================================
+// NUTRITIONAL PLANNING
+// =============================================================================
+
 model WeeklyPlan {
     id     String @id @default(cuid())
     userId String
@@ -174,6 +187,10 @@ model Meal {
     @@unique([planId, dayIndex, mealType])
 }
 
+// =============================================================================
+// RECIPES & CONTENT
+// =============================================================================
+
 model Recipe {
     id               String  @id @default(cuid())
     name             String
@@ -209,6 +226,10 @@ model Recipe {
     Favorite  Favorite[]
 }
 
+// =============================================================================
+// SHOPPING & LOGISTICS
+// =============================================================================
+
 model ShoppingList {
     id     String     @id @default(cuid())
     planId String     @unique
@@ -221,6 +242,10 @@ model ShoppingList {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 }
+
+// =============================================================================
+// USER INTERACTIONS & FEEDBACK
+// =============================================================================
 
 model Favorite {
     id     String @id @default(cuid())
@@ -245,6 +270,10 @@ model Feedback {
 
     createdAt DateTime @default(now())
 }
+
+// =============================================================================
+// EMAIL & NOTIFICATIONS
+// =============================================================================
 
 model EmailSchedule {
     id     String @id @default(cuid())
@@ -274,6 +303,10 @@ model EmailLog {
 
     createdAt DateTime @default(now())
 }
+
+// =============================================================================
+// SUBSCRIPTIONS & BILLING
+// =============================================================================
 
 model Subscription {
     id     String @id @default(cuid())

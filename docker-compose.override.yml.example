@@ -1,0 +1,10 @@
+# Archivo de ejemplo para personalizaciones locales de Docker Compose
+# Copia este archivo a docker-compose.override.yml y modifica según tus necesidades
+
+version: '3.8'
+
+services:
+  # Personalizar puertos si los estándares están ocupados
+  postgres:
+    ports:
+      - "5433:5432"  # Cambiar puerto local si 5432 está ocupado 

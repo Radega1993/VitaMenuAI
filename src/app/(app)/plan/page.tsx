@@ -1,199 +1,189 @@
-import Link from 'next/link'
+'use client'
+
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useAuth } from '@/hooks/useAuth'
+import { Calendar, Clock, Target, TrendingUp } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 
 export default function PlanPage() {
-    const weekDays = [
-        { day: 'Lunes', date: '26 Ago' },
-        { day: 'Martes', date: '27 Ago' },
-        { day: 'Miércoles', date: '28 Ago' },
-        { day: 'Jueves', date: '29 Ago' },
-        { day: 'Viernes', date: '30 Ago' },
-        { day: 'Sábado', date: '31 Ago' },
-        { day: 'Domingo', date: '1 Sep' }
-    ]
+    const { isAuthenticated, isLoading } = useAuth()
+    const router = useRouter()
 
-    const meals = [
+    // Redirigir si no está autenticado
+    useEffect(() => {
+        if (!isLoading && !isAuthenticated) {
+            router.push('/auth/signin?callbackUrl=/plan')
+        }
+    }, [isAuthenticated, isLoading, router])
+
+    // Mostrar loading mientras verifica autenticación
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                    <p>Verificando autenticación...</p>
+                </div>
+            </div>
+        )
+    }
+
+    // Mostrar mensaje si no está autenticado
+    if (!isAuthenticated) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">Acceso Denegado</h1>
+                    <p className="text-gray-600 mb-4">Necesitas iniciar sesión para acceder al plan</p>
+                    <Button asChild>
+                        <a href="/auth/signin">Iniciar Sesión</a>
+                    </Button>
+                </div>
+            </div>
+        )
+    }
+
+    // Datos hardcodeados para el MVP
+    const planSemanal = [
         {
-            name: 'Desayuno',
-            time: '8:00',
-            calories: 320,
-            protein: 15,
-            carbs: 45,
-            fat: 12
+            dia: 'Lunes',
+            fecha: '2024-01-15',
+            comidas: [
+                { tipo: 'Desayuno', nombre: 'Avena con frutas y nueces', calorias: 320, proteinas: 12, carbohidratos: 45, grasas: 15 },
+                { tipo: 'Almuerzo', nombre: 'Ensalada de quinoa y pollo', calorias: 450, proteinas: 28, carbohidratos: 35, grasas: 18 },
+                { tipo: 'Cena', nombre: 'Salmón al horno con verduras', calorias: 380, proteinas: 32, carbohidratos: 25, grasas: 22 }
+            ]
         },
         {
-            name: 'Almuerzo',
-            time: '13:00',
-            calories: 450,
-            protein: 25,
-            carbs: 55,
-            fat: 18
+            dia: 'Martes',
+            fecha: '2024-01-16',
+            comidas: [
+                { tipo: 'Desayuno', nombre: 'Yogur griego con granola', calorias: 280, proteinas: 18, carbohidratos: 30, grasas: 12 },
+                { tipo: 'Almuerzo', nombre: 'Sopa de lentejas con pan integral', calorias: 420, proteinas: 22, carbohidratos: 55, grasas: 14 },
+                { tipo: 'Cena', nombre: 'Pechuga de pollo a la plancha', calorias: 350, proteinas: 35, carbohidratos: 20, grasas: 16 }
+            ]
         },
         {
-            name: 'Cena',
-            time: '20:00',
-            calories: 380,
-            protein: 30,
-            carbs: 35,
-            fat: 15
+            dia: 'Miércoles',
+            fecha: '2024-01-17',
+            comidas: [
+                { tipo: 'Desayuno', nombre: 'Tostadas de aguacate y huevo', calorias: 310, proteinas: 15, carbohidratos: 28, grasas: 18 },
+                { tipo: 'Almuerzo', nombre: 'Pasta integral con salsa de tomate', calorias: 480, proteinas: 18, carbohidratos: 65, grasas: 16 },
+                { tipo: 'Cena', nombre: 'Atún a la plancha con arroz', calorias: 390, proteinas: 38, carbohidratos: 35, grasas: 18 }
+            ]
         }
     ]
 
+    const macrosObjetivo = {
+        calorias: 2100,
+        proteinas: 120,
+        carbohidratos: 200,
+        grasas: 70
+    }
+
     return (
-        <div className="space-y-8">
+        <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
             {/* Header */}
-            <div className="flex justify-between items-center">
-                <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Mi Plan Nutricional</h1>
-                    <p className="text-gray-600">Semana del 26 de agosto al 1 de septiembre, 2024</p>
-                </div>
-                <div className="flex space-x-3">
-                    <Button variant="outline">
-                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        Exportar PDF
-                    </Button>
-                    <Button>
-                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                        </svg>
-                        Generar Nuevo Plan
-                    </Button>
-                </div>
+            <div className="mb-8">
+                <h1 className="text-3xl font-bold text-gray-900">Plan Nutricional Semanal</h1>
+                <p className="text-gray-600">Tu plan personalizado para una alimentación saludable</p>
             </div>
 
-            {/* Stats Summary */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-blue-100 rounded-lg">
-                            <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600">Calorías Totales</p>
-                            <p className="text-2xl font-bold text-gray-900">14,700</p>
-                        </div>
-                    </div>
-                </div>
+            {/* Resumen de macros */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Calorías Objetivo</CardTitle>
+                        <Target className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{macrosObjetivo.calorias}</div>
+                        <p className="text-xs text-muted-foreground">kcal diarias</p>
+                    </CardContent>
+                </Card>
 
-                <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-green-100 rounded-lg">
-                            <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600">Proteínas</p>
-                            <p className="text-2xl font-bold text-gray-900">735g</p>
-                        </div>
-                    </div>
-                </div>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Proteínas</CardTitle>
+                        <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{macrosObjetivo.proteinas}g</div>
+                        <p className="text-xs text-muted-foreground">por día</p>
+                    </CardContent>
+                </Card>
 
-                <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-yellow-100 rounded-lg">
-                            <svg className="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600">Carbohidratos</p>
-                            <p className="text-2xl font-bold text-gray-900">1,575g</p>
-                        </div>
-                    </div>
-                </div>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Carbohidratos</CardTitle>
+                        <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{macrosObjetivo.carbohidratos}g</div>
+                        <p className="text-xs text-muted-foreground">por día</p>
+                    </CardContent>
+                </Card>
 
-                <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-red-100 rounded-lg">
-                            <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600">Grasas</p>
-                            <p className="text-2xl font-bold text-gray-900">315g</p>
-                        </div>
-                    </div>
-                </div>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Grasas</CardTitle>
+                        <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{macrosObjetivo.grasas}g</div>
+                        <p className="text-xs text-muted-foreground">por día</p>
+                    </CardContent>
+                </Card>
             </div>
 
-            {/* Weekly Plan */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
-                    <h2 className="text-xl font-semibold text-gray-900">Plan Semanal</h2>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <div className="min-w-full">
-                        {/* Header */}
-                        <div className="grid grid-cols-8 gap-4 p-6 border-b border-gray-200 bg-gray-50">
-                            <div className="font-medium text-gray-900">Comida</div>
-                            {weekDays.map((day, index) => (
-                                <div key={index} className="text-center">
-                                    <div className="font-medium text-gray-900">{day.day}</div>
-                                    <div className="text-sm text-gray-500">{day.date}</div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Meals */}
-                        {meals.map((meal, mealIndex) => (
-                            <div key={mealIndex} className="grid grid-cols-8 gap-4 p-6 border-b border-gray-200">
-                                <div className="flex flex-col">
-                                    <div className="font-medium text-gray-900">{meal.name}</div>
-                                    <div className="text-sm text-gray-500">{meal.time}</div>
-                                    <div className="text-xs text-gray-400 mt-1">
-                                        {meal.calories} cal • P: {meal.protein}g • C: {meal.carbs}g • G: {meal.fat}g
-                                    </div>
-                                </div>
-
-                                {weekDays.map((day, dayIndex) => (
-                                    <div key={dayIndex} className="text-center">
-                                        <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                                            <div className="text-sm font-medium text-gray-900 mb-1">
-                                                {mealIndex === 0 ? 'Avena con frutas' :
-                                                    mealIndex === 1 ? 'Ensalada César' : 'Pollo al horno'}
+            {/* Plan semanal */}
+            <div className="space-y-6">
+                {planSemanal.map((dia, index) => (
+                    <Card key={index}>
+                        <CardHeader>
+                            <CardTitle className="flex items-center">
+                                <Calendar className="h-5 w-5 mr-2" />
+                                {dia.dia} - {new Date(dia.fecha).toLocaleDateString('es-ES', { 
+                                    day: 'numeric', 
+                                    month: 'long' 
+                                })}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="space-y-4">
+                                {dia.comidas.map((comida, comidaIndex) => (
+                                    <div key={comidaIndex} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                        <div className="flex items-center space-x-4">
+                                            <div className="flex items-center space-x-2">
+                                                <Clock className="h-4 w-4 text-gray-500" />
+                                                <span className="text-sm font-medium text-gray-900">{comida.tipo}</span>
                                             </div>
-                                            <div className="text-xs text-gray-600">
-                                                {meal.calories} cal
-                                            </div>
-                                            <div className="mt-2">
-                                                <Link href={`/recipes/${dayIndex}-${mealIndex}`}>
-                                                    <Button variant="ghost" size="sm" className="text-xs">
-                                                        Ver receta
-                                                    </Button>
-                                                </Link>
-                                            </div>
+                                            <div className="text-sm text-gray-600">{comida.nombre}</div>
+                                        </div>
+                                        <div className="flex space-x-4 text-sm">
+                                            <span className="text-blue-600">{comida.calorias} kcal</span>
+                                            <span className="text-green-600">P: {comida.proteinas}g</span>
+                                            <span className="text-orange-600">C: {comida.carbohidratos}g</span>
+                                            <span className="text-red-600">G: {comida.grasas}g</span>
                                         </div>
                                     </div>
                                 ))}
                             </div>
-                        ))}
-                    </div>
-                </div>
+                        </CardContent>
+                    </Card>
+                ))}
             </div>
 
-            {/* Shopping List Link */}
-            <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h3 className="text-lg font-semibold text-gray-900">Lista de Compra</h3>
-                        <p className="text-gray-600">Todos los ingredientes necesarios para esta semana</p>
-                    </div>
-                    <Link href="/shopping-list">
-                        <Button>
-                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                            </svg>
-                            Ver Lista de Compra
-                        </Button>
-                    </Link>
-                </div>
+            {/* Acciones */}
+            <div className="mt-8 flex justify-center space-x-4">
+                <Button variant="outline">
+                    Descargar Plan
+                </Button>
+                <Button>
+                    Generar Nuevo Plan
+                </Button>
             </div>
         </div>
     )

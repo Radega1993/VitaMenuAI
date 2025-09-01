@@ -3,7 +3,7 @@ import { prisma } from './prisma'
 // MVP: Using basic types for now
 type ProfileData = any
 type WeeklyPlanData = any
-type RecipeData = any
+// type RecipeData = any
 type ShoppingListData = any
 
 // User and Profile operations

@@ -1,5 +1,5 @@
-import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import Link from 'next/link'
 
 export default function DashboardPage() {
     return (
@@ -82,7 +82,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="p-6">
                     <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
-                        {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day, index) => (
+                        {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day) => (
                             <div key={day} className="text-center">
                                 <div className="text-sm font-medium text-gray-900 mb-2">{day}</div>
                                 <div className="bg-blue-50 rounded-lg p-3">

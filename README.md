@@ -49,9 +49,9 @@ VitaMenuAI es una plataforma que genera menús semanales personalizados utilizan
 ## 🔄 **Pendiente para completar el MVP**
 
 ### **FASE 1: Base de Datos y Autenticación**
-- 🔄 Configurar PostgreSQL
-- 🔄 Implementar NextAuth.js con Google OAuth
-- 🔄 Middleware de protección de rutas
+- ✅ Configurar PostgreSQL (Docker)
+- ✅ Implementar NextAuth.js con Google OAuth
+- ✅ Middleware de protección de rutas
 - 🔄 Conectar formularios con base de datos
 
 ### **FASE 2: Servicios Backend**
@@ -70,7 +70,7 @@ VitaMenuAI es una plataforma que genera menús semanales personalizados utilizan
 ### **Stack Tecnológico**
 - **Frontend**: Next.js 15 (App Router), React Server Components, TypeScript
 - **Styling**: TailwindCSS v3, Radix UI, `cva`, `clsx`, `tailwind-merge`
-- **Base de Datos**: PostgreSQL con Prisma ORM
+- **Base de Datos**: PostgreSQL con Prisma ORM (Docker)
 - **Autenticación**: NextAuth.js
 - **IA**: OpenAI/Claude API
 - **Emails**: Resend
@@ -151,18 +151,18 @@ vitamenuai/
 ## 🚧 Funcionalidades Pendientes
 
 ### **1. Autenticación y Autorización**
-- [ ] NextAuth.js con Google OAuth
-- [ ] Autenticación por email/password
-- [ ] Middleware de protección de rutas
-- [ ] Sesiones de usuario
-- [ ] Redirección automática según estado de auth
+- ✅ NextAuth.js con Google OAuth
+- ✅ Autenticación por email/password
+- ✅ Middleware de protección de rutas
+- ✅ Sesiones de usuario
+- ✅ Redirección automática según estado de auth
 
 ### **2. Base de Datos y Modelos**
-- [ ] Configuración de PostgreSQL
-- [ ] Migraciones de Prisma
-- [ ] Seeders de datos iniciales
-- [ ] Relaciones entre modelos
-- [ ] Queries optimizadas
+- ✅ Configuración de PostgreSQL (Docker)
+- ✅ Migraciones de Prisma
+- ✅ Seeders de datos iniciales
+- ✅ Relaciones entre modelos
+- ✅ Queries optimizadas
 
 ### **3. Servicios de IA**
 - [ ] Integración con OpenAI/Claude
@@ -311,12 +311,24 @@ graph TD
 
 ### **Requisitos Previos**
 - Node.js 18+
-- PostgreSQL
-- Cuenta de Google OAuth
-- API Key de OpenAI
-- Cuenta de Resend
+- Docker y Docker Compose
+- Cuenta de Google OAuth (opcional para desarrollo)
+- API Key de OpenAI (opcional para desarrollo)
+- Cuenta de Resend (opcional para desarrollo)
 
 ### **Instalación**
+
+#### **Opción 1: Configuración Automática (Recomendado)**
+```bash
+# Clonar repositorio
+git clone <repository-url>
+cd vitamenuai
+
+# Ejecutar script de configuración automática
+./scripts/setup-dev.sh
+```
+
+#### **Opción 2: Configuración Manual**
 ```bash
 # Clonar repositorio
 git clone <repository-url>
@@ -326,16 +338,24 @@ cd vitamenuai
 npm install
 
 # Configurar variables de entorno
-cp .env.example .env.local
+cp env.example .env.local
 # Editar .env.local con tus credenciales
+
+# Levantar servicios con Docker
+docker compose up -d postgres
 
 # Configurar base de datos
 npx prisma migrate dev
 npx prisma generate
 
+# Ejecutar seed
+npm run db:seed
+
 # Ejecutar en desarrollo
 npm run dev
 ```
+
+**📖 Ver [DOCKER.md](DOCKER.md) para documentación completa de Docker**
 
 ### **Scripts Disponibles**
 ```bash
@@ -386,4 +406,4 @@ Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) par
 
 ---
 
-**Estado del Proyecto**: 🟡 En Desarrollo (MVP 70% completado)
+**Estado del Proyecto**: 🟢 En Desarrollo (MVP 85% completado)

@@ -1,8 +1,8 @@
-import { z } from 'zod'
-import { weeklyPlanSchema, recipeSchema } from '@/schemas/plan'
-import type { WeeklyPlan, Recipe, PlanGenerationRequest, RecipeRegenerationRequest } from '@/schemas/plan'
+// import { z } from 'zod'
+import type { PlanGenerationRequest, Recipe, RecipeRegenerationRequest, WeeklyPlan } from '@/schemas/plan'
+import { recipeSchema, weeklyPlanSchema } from '@/schemas/plan'
 import type { Profile } from '@/schemas/profile'
-import { calculateMacros, adjustMacrosForDiet, type MacroTargets } from '@/server/lib/macros'
+import { adjustMacrosForDiet, calculateMacros, type MacroTargets } from '@/server/lib/macros'
 
 // Mock AI service for development - replace with actual LLM integration
 export class AIService {
@@ -23,7 +23,7 @@ export class AIService {
 
         // Generate meals for each day and meal type
         const meals = []
-        const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+        // const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
         for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
             for (const mealType of request.mealsPerDay) {
@@ -122,7 +122,7 @@ export class AIService {
         return this.adjustRecipeForUser(randomRecipe, profile, macros)
     }
 
-    private getMockRecipes(mealType: string, profile: Partial<Profile>, constraints?: any): Recipe[] {
+    private getMockRecipes(mealType: string, _profile: Partial<Profile>, _constraints?: any): Recipe[] {
         const baseRecipes = {
             breakfast: [
                 {
@@ -226,7 +226,7 @@ export class AIService {
         return baseRecipes[mealType as keyof typeof baseRecipes] || []
     }
 
-    private adjustRecipeForUser(recipe: Recipe, profile: Partial<Profile>, macros: MacroTargets): Recipe {
+    private adjustRecipeForUser(recipe: Recipe, profile: Partial<Profile>, _macros: MacroTargets): Recipe {
         let adjustedRecipe = { ...recipe }
 
         // Adjust for dietary restrictions
@@ -312,7 +312,7 @@ export class AIService {
     }
 
     private simplifyInstructions(recipe: Recipe): Recipe {
-        const simplifiedInstructions = recipe.instructions.map((instruction, index) => ({
+        const simplifiedInstructions = recipe.instructions.map((instruction, _index) => ({
             ...instruction,
             description: instruction.description.replace(/técnicas? avanzadas?/gi, 'pasos simples'),
             tips: undefined // Remove advanced tips
