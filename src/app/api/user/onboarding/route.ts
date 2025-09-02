@@ -7,7 +7,17 @@ export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
     
+    console.log('🔍 Onboarding API: Session data:', {
+      hasSession: !!session,
+      hasUser: !!session?.user,
+      userId: session?.user?.id,
+      userEmail: session?.user?.email,
+      sessionKeys: session ? Object.keys(session) : [],
+      userKeys: session?.user ? Object.keys(session.user) : []
+    })
+    
     if (!session?.user?.id) {
+      console.error('❌ Onboarding API: No session or user ID')
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     }
 
@@ -17,6 +27,23 @@ export async function POST(request: NextRequest) {
     console.log('Onboarding API: Received formData:', formData)
     console.log('Onboarding API: batchCooking value:', formData['plan.batch_cooking'], 'type:', typeof formData['plan.batch_cooking'])
     console.log('Onboarding API: gdprConsent value:', formData['consent.gdpr'], 'type:', typeof formData['consent.gdpr'])
+    console.log('🔍 Onboarding API: Using userId:', session.user.id)
+
+    // Verificar que el usuario existe en la base de datos
+    const userExists = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { id: true, email: true, name: true }
+    })
+    
+    if (!userExists) {
+      console.error('❌ Onboarding API: User not found in database:', session.user.id)
+      return NextResponse.json({ 
+        error: 'Usuario no encontrado en la base de datos',
+        shouldSignOut: true 
+      }, { status: 404 })
+    }
+    
+    console.log('✅ Onboarding API: User verified in database:', userExists.email)
 
     // Mapear los datos del formulario a la estructura de la base de datos
     const profileData = {

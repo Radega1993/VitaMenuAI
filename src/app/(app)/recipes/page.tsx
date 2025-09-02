@@ -1,87 +1,137 @@
-import Link from 'next/link'
+'use client'
+
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/hooks/useAuth'
+import { useWeeklyPlan } from '@/hooks/useWeeklyPlan'
+import { Loader2 } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 
 export default function RecipesPage() {
-    const recipes = [
-        {
-            id: 1,
-            name: 'Avena con Frutas y Nueces',
-            category: 'Desayuno',
-            time: '15 min',
-            difficulty: 'Fácil',
-            calories: 320,
-            protein: 15,
-            carbs: 45,
-            fat: 12,
-            image: '/api/placeholder/300/200',
-            tags: ['Vegetariano', 'Sin gluten', 'Alto en fibra']
-        },
-        {
-            id: 2,
-            name: 'Ensalada César con Pollo',
-            category: 'Almuerzo',
-            time: '20 min',
-            difficulty: 'Fácil',
-            calories: 450,
-            protein: 25,
-            carbs: 55,
-            fat: 18,
-            image: '/api/placeholder/300/200',
-            tags: ['Alto en proteína', 'Bajo en carbohidratos']
-        },
-        {
-            id: 3,
-            name: 'Salmón al Horno con Verduras',
-            category: 'Cena',
-            time: '25 min',
-            difficulty: 'Intermedio',
-            calories: 380,
-            protein: 30,
-            carbs: 35,
-            fat: 15,
-            image: '/api/placeholder/300/200',
-            tags: ['Omega-3', 'Bajo en calorías']
-        },
-        {
-            id: 4,
-            name: 'Bowl de Quinoa con Aguacate',
-            category: 'Almuerzo',
-            time: '20 min',
-            difficulty: 'Fácil',
-            calories: 420,
-            protein: 18,
-            carbs: 60,
-            fat: 16,
-            image: '/api/placeholder/300/200',
-            tags: ['Vegano', 'Sin gluten', 'Alto en proteína']
-        },
-        {
-            id: 5,
-            name: 'Smoothie Verde Energético',
-            category: 'Desayuno',
-            time: '10 min',
-            difficulty: 'Fácil',
-            calories: 280,
-            protein: 12,
-            carbs: 40,
-            fat: 8,
-            image: '/api/placeholder/300/200',
-            tags: ['Vegano', 'Sin gluten', 'Antioxidantes']
-        },
-        {
-            id: 6,
-            name: 'Pasta Integral con Verduras',
-            category: 'Cena',
-            time: '30 min',
-            difficulty: 'Intermedio',
-            calories: 520,
-            protein: 22,
-            carbs: 75,
-            fat: 14,
-            image: '/api/placeholder/300/200',
-            tags: ['Vegetariano', 'Alto en fibra']
+    const { isAuthenticated, isLoading } = useAuth()
+    const { plan, isLoading: planLoading, error } = useWeeklyPlan()
+    const router = useRouter()
+
+    // Redirigir si no está autenticado
+    useEffect(() => {
+        if (!isLoading && !isAuthenticated) {
+            router.push('/auth/signin?callbackUrl=/recipes')
         }
-    ]
+    }, [isAuthenticated, isLoading, router])
+
+    // Mostrar loading mientras verifica autenticación
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                    <p>Verificando autenticación...</p>
+                </div>
+            </div>
+        )
+    }
+
+    // Mostrar mensaje si no está autenticado
+    if (!isAuthenticated) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">Acceso Denegado</h1>
+                    <p className="text-gray-600 mb-4">Necesitas iniciar sesión para acceder a las recetas</p>
+                    <Button asChild>
+                        <a href="/auth/signin">Iniciar Sesión</a>
+                    </Button>
+                </div>
+            </div>
+        )
+    }
+
+    // Mostrar loading mientras carga el plan
+    if (planLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <Loader2 className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4" />
+                    <p>Cargando tus recetas personalizadas...</p>
+                </div>
+            </div>
+        )
+    }
+
+    // Mostrar error si hay problema
+    if (error) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4 text-red-600">Error</h1>
+                    <p className="text-gray-600 mb-4">No se pudieron cargar las recetas</p>
+                    <Button onClick={() => window.location.reload()}>
+                        Reintentar
+                    </Button>
+                </div>
+            </div>
+        )
+    }
+
+    // Si no hay plan, mostrar mensaje
+    if (!plan || !plan.meals) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">No hay recetas disponibles</h1>
+                    <p className="text-gray-600 mb-4">Tu plan nutricional se está generando</p>
+                    <Button onClick={() => window.location.reload()}>
+                        Actualizar
+                    </Button>
+                </div>
+            </div>
+        )
+    }
+
+    // Convertir las comidas del plan en recetas para mostrar
+    const recipes = plan.meals.map((meal: any, index: number) => ({
+        id: meal.id || index,
+        name: meal.recipeName || 'Receta personalizada',
+        category: getMealTypeName(meal.mealType),
+        time: `${meal.prepTimeMinutes || 30} min`,
+        difficulty: meal.difficulty || 'Intermedio',
+        calories: meal.calories || 0,
+        protein: meal.protein || 0,
+        carbs: meal.carbs || 0,
+        fat: meal.fat || 0,
+        image: '/api/placeholder/300/200',
+        tags: generateTags(meal)
+    }))
+
+    // Función para obtener el nombre del tipo de comida
+    function getMealTypeName(mealType: string) {
+        const mealTypes: { [key: string]: string } = {
+            'breakfast': 'Desayuno',
+            'lunch': 'Almuerzo',
+            'dinner': 'Cena',
+            'snack': 'Snack'
+        }
+        return mealTypes[mealType] || mealType
+    }
+
+    // Función para generar tags basados en la información nutricional
+    function generateTags(meal: any) {
+        const tags = []
+        
+        if (meal.protein && meal.protein > 20) tags.push('Alto en proteína')
+        if (meal.carbs && meal.carbs > 40) tags.push('Alto en carbohidratos')
+        if (meal.fat && meal.fat < 15) tags.push('Bajo en grasas')
+        if (meal.calories && meal.calories < 400) tags.push('Bajo en calorías')
+        if (meal.fiber && meal.fiber > 5) tags.push('Alto en fibra')
+        
+        // Tags por defecto si no hay suficientes
+        if (tags.length < 2) {
+            tags.push('Saludable', 'Personalizado')
+        }
+        
+        return tags.slice(0, 3) // Máximo 3 tags
+    }
 
     const categories = ['Todos', 'Desayuno', 'Almuerzo', 'Cena', 'Snacks']
     const difficulties = ['Todos', 'Fácil', 'Intermedio', 'Difícil']

@@ -55,10 +55,10 @@ VitaMenuAI es una plataforma que genera menús semanales personalizados utilizan
 - 🔄 Conectar formularios con base de datos
 
 ### **FASE 2: Servicios Backend**
-- 🔄 Server Actions para formularios
-- 🔄 Integración con OpenAI/Claude
-- 🔄 Generación real de planes nutricionales
-- 🔄 Generación de recetas personalizadas
+- ✅ Server Actions para formularios
+- ✅ Integración con DeepSeek AI
+- ✅ Generación real de planes nutricionales
+- ✅ Generación de recetas personalizadas con IA
 
 ### **FASE 3: Sistema de Emails**
 - 🔄 Integrar Resend
@@ -72,7 +72,7 @@ VitaMenuAI es una plataforma que genera menús semanales personalizados utilizan
 - **Styling**: TailwindCSS v3, Radix UI, `cva`, `clsx`, `tailwind-merge`
 - **Base de Datos**: PostgreSQL con Prisma ORM (Docker)
 - **Autenticación**: NextAuth.js
-- **IA**: OpenAI/Claude API
+- **IA**: DeepSeek AI API (con fallback a mock inteligente)
 - **Emails**: Resend
 - **Programación**: Vercel Cron + Upstash QStash
 - **Despliegue**: Vercel
@@ -165,11 +165,11 @@ vitamenuai/
 - ✅ Queries optimizadas
 
 ### **3. Servicios de IA**
-- [ ] Integración con OpenAI/Claude
-- [ ] Generación de planes nutricionales
-- [ ] Generación de recetas personalizadas
-- [ ] Cálculo de macros basado en perfil
-- [ ] Recomendaciones inteligentes
+- ✅ Integración con DeepSeek AI
+- ✅ Generación de planes nutricionales
+- ✅ Generación de recetas personalizadas con IA
+- ✅ Cálculo de macros basado en perfil
+- ✅ Recomendaciones inteligentes
 
 ### **4. Sistema de Emails**
 - [ ] Integración con Resend
@@ -247,7 +247,7 @@ NEXTAUTH_SECRET="..."
 NEXTAUTH_URL="http://localhost:3000"
 GOOGLE_CLIENT_ID="..."
 GOOGLE_CLIENT_SECRET="..."
-OPENAI_API_KEY="..."
+DEEPSEEK_API_KEY="..."  # Para recetas únicas con IA
 RESEND_API_KEY="..."
 QSTASH_TOKEN="..."
 ```
@@ -261,8 +261,8 @@ npm install next-auth
 npm install @prisma/client
 npm install -D prisma
 
-# IA
-npm install openai
+# IA (opcional - para recetas únicas)
+# El sistema funciona sin API key usando recetas variadas predefinidas
 
 # Emails
 npm install resend
@@ -406,4 +406,15 @@ Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) par
 
 ---
 
-**Estado del Proyecto**: 🟢 En Desarrollo (MVP 85% completado)
+**Estado del Proyecto**: 🟢 En Desarrollo (MVP 90% completado)
+
+## 🆕 **NUEVO: Integración con DeepSeek AI**
+
+VitaMenuAI ahora incluye **integración completa con IA real** para generar recetas únicas y personalizadas:
+
+- 🤖 **Recetas generadas por IA**: Únicas para cada usuario y día
+- 🔄 **Fallback inteligente**: Sistema mock variado si no hay API key
+- 📊 **Personalización completa**: Respeta alergias, preferencias y restricciones
+- ⚡ **Doble modo**: IA real (2-5s) o Mock instantáneo
+
+**Ver [AI_INTEGRATION.md](./AI_INTEGRATION.md) para configuración completa.**

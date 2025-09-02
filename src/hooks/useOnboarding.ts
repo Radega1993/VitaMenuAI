@@ -1,12 +1,14 @@
 'use client'
 
-import { useSession } from 'next-auth/react'
+import { signOut, useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 export function useOnboarding() {
   const { data: session, status } = useSession()
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState<boolean | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const router = useRouter()
 
   useEffect(() => {
     const checkOnboardingStatus = async () => {
@@ -26,7 +28,24 @@ export function useOnboarding() {
 
       try {
         console.log('useOnboarding: Fetching onboarding status...')
-        // Verificar si el usuario tiene un perfil completo
+        
+        // Primero validar que el usuario existe en la base de datos
+        const validationResponse = await fetch('/api/user/validate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ userId: session.user.id }),
+        })
+
+        if (!validationResponse.ok) {
+          console.error('useOnboarding: User validation failed, signing out')
+          await signOut({ redirect: false })
+          router.push('/')
+          return
+        }
+
+        // Si la validación pasa, verificar el estado del onboarding
         const response = await fetch('/api/user/onboarding-status')
         if (response.ok) {
           const data = await response.json()
@@ -46,7 +65,7 @@ export function useOnboarding() {
     }
 
     checkOnboardingStatus()
-  }, [session, status])
+  }, [session, status, router])
 
   const result = {
     hasCompletedOnboarding,

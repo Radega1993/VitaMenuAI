@@ -1,59 +1,159 @@
+'use client'
+
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/hooks/useAuth'
+import { useWeeklyPlan } from '@/hooks/useWeeklyPlan'
+import { Loader2 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 export default function ShoppingListPage() {
-    const categories = [
-        {
-            name: 'Frutas y Verduras',
-            items: [
-                { name: 'Plátanos', quantity: '6 unidades', price: '€2.50', checked: false },
-                { name: 'Manzanas', quantity: '4 unidades', price: '€3.20', checked: false },
-                { name: 'Espinacas', quantity: '200g', price: '€1.80', checked: false },
-                { name: 'Tomates', quantity: '500g', price: '€2.40', checked: false },
-                { name: 'Cebollas', quantity: '3 unidades', price: '€1.50', checked: false },
-                { name: 'Zanahorias', quantity: '500g', price: '€1.20', checked: false }
-            ]
-        },
-        {
-            name: 'Proteínas',
-            items: [
-                { name: 'Pechuga de pollo', quantity: '1kg', price: '€8.50', checked: false },
-                { name: 'Salmón', quantity: '400g', price: '€12.00', checked: false },
-                { name: 'Huevos', quantity: '12 unidades', price: '€3.50', checked: false },
-                { name: 'Atún en lata', quantity: '2 latas', price: '€4.00', checked: false }
-            ]
-        },
-        {
-            name: 'Lácteos',
-            items: [
-                { name: 'Leche', quantity: '2L', price: '€2.20', checked: false },
-                { name: 'Yogur griego', quantity: '500g', price: '€3.80', checked: false },
-                { name: 'Queso feta', quantity: '200g', price: '€4.50', checked: false }
-            ]
-        },
-        {
-            name: 'Granos y Cereales',
-            items: [
-                { name: 'Avena', quantity: '500g', price: '€2.80', checked: false },
-                { name: 'Arroz integral', quantity: '1kg', price: '€3.50', checked: false },
-                { name: 'Pan integral', quantity: '1 unidad', price: '€2.20', checked: false },
-                { name: 'Pasta integral', quantity: '500g', price: '€2.90', checked: false }
-            ]
-        },
-        {
-            name: 'Condimentos y Especias',
-            items: [
-                { name: 'Aceite de oliva', quantity: '500ml', price: '€6.50', checked: false },
-                { name: 'Sal marina', quantity: '1kg', price: '€2.80', checked: false },
-                { name: 'Pimienta negra', quantity: '100g', price: '€3.20', checked: false },
-                { name: 'Orégano', quantity: '50g', price: '€2.50', checked: false }
-            ]
-        }
-    ]
+    const { isAuthenticated, isLoading } = useAuth()
+    const { plan, isLoading: planLoading, error } = useWeeklyPlan()
+    const router = useRouter()
+    const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set())
 
-    const totalItems = categories.reduce((acc, category) => acc + category.items.length, 0)
-    const totalPrice = categories.reduce((acc, category) =>
-        acc + category.items.reduce((sum, item) => sum + parseFloat(item.price.replace('€', '')), 0), 0
-    )
+    // Redirigir si no está autenticado
+    useEffect(() => {
+        if (!isLoading && !isAuthenticated) {
+            router.push('/auth/signin?callbackUrl=/shopping-list')
+        }
+    }, [isAuthenticated, isLoading, router])
+
+    // Mostrar loading mientras verifica autenticación
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                    <p>Verificando autenticación...</p>
+                </div>
+            </div>
+        )
+    }
+
+    // Mostrar mensaje si no está autenticado
+    if (!isAuthenticated) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">Acceso Denegado</h1>
+                    <p className="text-gray-600 mb-4">Necesitas iniciar sesión para acceder a la lista de compra</p>
+                    <Button asChild>
+                        <a href="/auth/signin">Iniciar Sesión</a>
+                    </Button>
+                </div>
+            </div>
+        )
+    }
+
+    // Mostrar loading mientras carga el plan
+    if (planLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <Loader2 className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4" />
+                    <p>Generando tu lista de compra personalizada...</p>
+                </div>
+            </div>
+        )
+    }
+
+    // Mostrar error si hay problema
+    if (error) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4 text-red-600">Error</h1>
+                    <p className="text-gray-600 mb-4">No se pudo cargar la lista de compra</p>
+                    <Button onClick={() => window.location.reload()}>
+                        Reintentar
+                    </Button>
+                </div>
+            </div>
+        )
+    }
+
+    // Si no hay plan o lista de compra, mostrar mensaje
+    if (!plan || !plan.shoppingList || !plan.shoppingList.items) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">No hay lista de compra disponible</h1>
+                    <p className="text-gray-600 mb-4">Tu plan nutricional se está generando</p>
+                    <Button onClick={() => window.location.reload()}>
+                        Actualizar
+                    </Button>
+                </div>
+            </div>
+        )
+    }
+
+    // Función para manejar el cambio de estado de los checkboxes
+    const handleItemToggle = (itemKey: string) => {
+        const newCheckedItems = new Set(checkedItems)
+        if (newCheckedItems.has(itemKey)) {
+            newCheckedItems.delete(itemKey)
+        } else {
+            newCheckedItems.add(itemKey)
+        }
+        setCheckedItems(newCheckedItems)
+    }
+
+    // Función para obtener el nombre de la categoría
+    const getCategoryName = (category: string) => {
+        const categoryNames: { [key: string]: string } = {
+            'fruits_vegetables': 'Frutas y Verduras',
+            'proteins': 'Proteínas',
+            'dairy': 'Lácteos',
+            'grains_cereals': 'Granos y Cereales',
+            'condiments_spices': 'Condimentos y Especias',
+            'beverages': 'Bebidas',
+            'snacks': 'Snacks',
+            'frozen': 'Congelados'
+        }
+        return categoryNames[category] || category
+    }
+
+    // Función para estimar el precio de un ingrediente
+    const estimatePrice = (ingredient: any) => {
+        const basePrices: { [key: string]: number } = {
+            'fruits_vegetables': 0.02, // €/g
+            'proteins': 0.08, // €/g
+            'dairy': 0.04, // €/g
+            'grains_cereals': 0.003, // €/g
+            'condiments_spices': 0.05, // €/g
+            'beverages': 0.001, // €/ml
+            'snacks': 0.03, // €/g
+            'frozen': 0.04 // €/g
+        }
+        
+        const basePrice = basePrices[ingredient.category] || 0.02
+        const quantity = ingredient.quantity || 100
+        return (basePrice * quantity).toFixed(2)
+    }
+
+    // Procesar los items de la lista de compra
+    const shoppingItems = plan.shoppingList.items.map((item: any, index: number) => ({
+        ...item,
+        id: item.id || `item-${index}`,
+        price: `€${estimatePrice(item)}`,
+        checked: checkedItems.has(item.id || `item-${index}`)
+    }))
+
+    // Agrupar items por categoría
+    const categories = shoppingItems.reduce((acc: any, item: any) => {
+        const category = item.category || 'otros'
+        if (!acc[category]) {
+            acc[category] = []
+        }
+        acc[category].push(item)
+        return acc
+    }, {})
+
+    const totalItems = shoppingItems.length
+    const totalPrice = shoppingItems.reduce((sum, item) => sum + parseFloat(item.price.replace('€', '')), 0)
+    const checkedCount = checkedItems.size
 
     return (
         <div className="space-y-8">
@@ -70,7 +170,7 @@ export default function ShoppingListPage() {
                         </svg>
                         Exportar
                     </Button>
-                    <Button>
+                    <Button onClick={() => window.location.reload()}>
                         <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                         </svg>
@@ -117,8 +217,8 @@ export default function ShoppingListPage() {
                             </svg>
                         </div>
                         <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600">Categorías</p>
-                            <p className="text-2xl font-bold text-gray-900">{categories.length}</p>
+                            <p className="text-sm font-medium text-gray-600">Comprados</p>
+                            <p className="text-2xl font-bold text-gray-900">{checkedCount}</p>
                         </div>
                     </div>
                 </div>
@@ -131,13 +231,13 @@ export default function ShoppingListPage() {
                 </div>
 
                 <div className="divide-y divide-gray-200">
-                    {categories.map((category, categoryIndex) => (
-                        <div key={categoryIndex} className="p-6">
+                    {Object.entries(categories).map(([categoryKey, items]: [string, any]) => (
+                        <div key={categoryKey} className="p-6">
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-medium text-gray-900">{category.name}</h3>
+                                <h3 className="text-lg font-medium text-gray-900">{getCategoryName(categoryKey)}</h3>
                                 <div className="flex items-center space-x-2">
                                     <span className="text-sm text-gray-500">
-                                        {category.items.length} artículos
+                                        {items.length} artículos
                                     </span>
                                     <Button variant="ghost" size="sm">
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -148,17 +248,18 @@ export default function ShoppingListPage() {
                             </div>
 
                             <div className="space-y-3">
-                                {category.items.map((item, itemIndex) => (
-                                    <div key={itemIndex} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                {items.map((item: any, itemIndex: number) => (
+                                    <div key={item.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                                         <div className="flex items-center space-x-3">
                                             <input
                                                 type="checkbox"
                                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                                                 checked={item.checked}
+                                                onChange={() => handleItemToggle(item.id)}
                                             />
                                             <div>
                                                 <p className="font-medium text-gray-900">{item.name}</p>
-                                                <p className="text-sm text-gray-500">{item.quantity}</p>
+                                                <p className="text-sm text-gray-500">{item.quantity} {item.unit}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center space-x-4">
